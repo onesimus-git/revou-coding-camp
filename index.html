@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Akuntansi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-blue-600 text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <h1 class="text-2xl font-bold">Aplikasi Akuntansi</h1>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bg-white shadow-md">
+            <div class="container mx-auto px-4">
+                <div class="flex space-x-4 py-3">
+                    <button onclick="showPage('jurnal')" class="nav-btn px-4 py-2 rounded hover:bg-blue-100 transition">Jurnal Umum</button>
+                    <button onclick="showPage('buku-besar')" class="nav-btn px-4 py-2 rounded hover:bg-blue-100 transition">Buku Besar</button>
+                    <button onclick="showPage('neraca-saldo')" class="nav-btn px-4 py-2 rounded hover:bg-blue-100 transition">Neraca Saldo</button>
+                    <button onclick="showPage('laba-rugi')" class="nav-btn px-4 py-2 rounded hover:bg-blue-100 transition">Laporan Laba Rugi</button>
+                    <button onclick="showPage('neraca')" class="nav-btn px-4 py-2 rounded hover:bg-blue-100 transition">Neraca</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-6">
+            <!-- Jurnal Umum Page -->
+            <div id="jurnal-page" class="page">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4">Jurnal Umum</h2>
+                    
+                    <!-- Form Input Jurnal -->
+                    <form id="jurnal-form" class="mb-6 border-b pb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Tanggal</label>
+                                <input type="date" id="tanggal" class="w-full border rounded px-3 py-2" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Keterangan</label>
+                                <input type="text" id="keterangan" class="w-full border rounded px-3 py-2" placeholder="Deskripsi transaksi" required>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Akun Debit</label>
+                                <select id="akun-debit" class="w-full border rounded px-3 py-2" required>
+                                    <option value="">Pilih Akun</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Akun Kredit</label>
+                                <select id="akun-kredit" class="w-full border rounded px-3 py-2" required>
+                                    <option value="">Pilih Akun</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Jumlah</label>
+                                <input type="number" id="jumlah" class="w-full border rounded px-3 py-2" placeholder="0" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">Tambah Jurnal</button>
+                    </form>
+
+                    <!-- Tabel Jurnal -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border px-4 py-2 text-left">Tanggal</th>
+                                    <th class="border px-4 py-2 text-left">Keterangan</th>
+                                    <th class="border px-4 py-2 text-left">Akun</th>
+                                    <th class="border px-4 py-2 text-right">Debit</th>
+                                    <th class="border px-4 py-2 text-right">Kredit</th>
+                                    <th class="border px-4 py-2 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jurnal-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buku Besar Page -->
+            <div id="buku-besar-page" class="page hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4">Buku Besar</h2>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-1">Pilih Akun</label>
+                        <select id="filter-akun" class="border rounded px-3 py-2" onchange="renderBukuBesar()">
+                            <option value="">Semua Akun</option>
+                        </select>
+                    </div>
+
+                    <div id="buku-besar-content"></div>
+                </div>
+            </div>
+
+            <!-- Neraca Saldo Page -->
+            <div id="neraca-saldo-page" class="page hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4 text-center">Neraca Saldo</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border px-4 py-2 text-left">Kode Akun</th>
+                                    <th class="border px-4 py-2 text-left">Nama Akun</th>
+                                    <th class="border px-4 py-2 text-right">Debit</th>
+                                    <th class="border px-4 py-2 text-right">Kredit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="neraca-saldo-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laporan Laba Rugi Page -->
+            <div id="laba-rugi-page" class="page hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4 text-center">Laporan Laba Rugi</h2>
+                    <div id="laba-rugi-content"></div>
+                </div>
+            </div>
+
+            <!-- Neraca Page -->
+            <div id="neraca-page" class="page hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold mb-4 text-center">Neraca</h2>
+                    <div id="neraca-content"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
